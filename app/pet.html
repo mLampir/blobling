@@ -1078,9 +1078,10 @@ function nextPreview() {
 // picks it up again when the page comes back to the pet
 if (app.mode !== "local") setInterval(nextPreview, 250);
 
-// Where the pet is in the picture (on the phone); with a Pi the whole picture counts
+// Where the pet is in the picture (on the phone); with a Pi the whole picture counts (null);
+// false while the scene doesn't show it (a place it isn't at, inside the house, at Grandma's)
 let area = null;
-async function updateArea() { area = await app.petArea(); }
+async function updateArea() { area = await app.petArea(current); }
 setInterval(() => { if (!document.hidden && view === "home") updateArea(); }, 250);
 
 // A point on the screen as parts (0–1) of the scene, and whether the pet is there
@@ -1089,6 +1090,7 @@ function inScene(x, y) {
   return [(x - r.left) / r.width, (y - r.top) / r.height];
 }
 function onPet(x, y) {
+  if (area === false) return false;
   const [u, v] = inScene(x, y);
   if (!area) return u >= 0 && u <= 1 && v >= 0 && v <= 1;
   const [ax, ay, aw, ah] = area, m = 0.03;  // a little room around it
@@ -1156,6 +1158,7 @@ $("train-ball").src = app.thing("strength");
 
 function render(s) {
   current = s;
+  updateArea();
   $("hero").classList.toggle("whole", app.home() !== "phone");
   renderMoving(s);
   $("name").textContent = s.name;

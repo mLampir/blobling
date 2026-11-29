@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { Image } from "../src/image";
-import { follow, pan } from "../src/street";
+import { GROUND, PLAYGROUND, YARD, follow, pan, petInSight } from "../src/street";
 
 const SKY: [number, number, number] = [20, 40, 120];
 const GRASS: [number, number, number] = [60, 140, 60];
@@ -45,4 +45,23 @@ test("following the pet, only the backgrounds pan: it never shows twice and walk
   }
   assert.deepEqual(petColumns(follow({ backdrop: houseBack, x: 2 }, ground, { backdrop: groundBack, x: 10 }, 0, 1)), [2, 3, 4, 5]);
   assert.deepEqual(petColumns(follow({ backdrop: houseBack, x: 2 }, ground, { backdrop: groundBack, x: 10 }, 1, 1)), [10, 11, 12, 13]);
+});
+
+test("a stroke can only be on a pet the scene shows", () => {
+  const home = { id: "a", ground: { there: [] as string[] }, yard: { there: [] as string[] }, playground: null };
+  assert.equal(petInSight(home, null), true);
+  // a place it isn't at: the training ground empty or with another pet, the yard
+  assert.equal(petInSight(home, GROUND), false);
+  assert.equal(petInSight({ ...home, ground: { there: ["b"] } }, GROUND), false);
+  assert.equal(petInSight({ ...home, ground: { there: ["a"] } }, GROUND), true);
+  assert.equal(petInSight(home, YARD), false);
+  assert.equal(petInSight(home, PLAYGROUND), false);
+  assert.equal(petInSight({ ...home, playground: { there: ["a", "b"] } }, PLAYGROUND), true);
+  // away, hiding, or outside while the scene shows the inside of its house
+  assert.equal(petInSight({ ...home, grandma: { since: 1 } }, null), false);
+  assert.equal(petInSight({ ...home, trip: { area: "meadow" } }, null), false);
+  assert.equal(petInSight({ ...home, game: { active: true, spots: [] } }, null), false);
+  assert.equal(petInSight({ ...home, game: { active: false } }, null), true);
+  assert.equal(petInSight({ ...home, house: { looking_in: true } }, null), false);
+  assert.equal(petInSight({ ...home, house: { looking_in: true }, asleep: true }, null), true); // in its bed
 });

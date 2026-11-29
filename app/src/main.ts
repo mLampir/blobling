@@ -16,7 +16,7 @@
 
 import { DEFAULT_LANGUAGE, I18n, preferredLanguage } from "../../core/src/i18n";
 import { MAX_NAME } from "../../core/src/pet";
-import { eased, panSeconds, place } from "../../core/src/street";
+import { eased, panSeconds, petInSight, place } from "../../core/src/street";
 import { newer } from "../../core/src/version";
 import type { Location } from "../../core/src/sun";
 import { locales, soundFiles } from "./assets";
@@ -434,11 +434,16 @@ const app = {
   },
 
   /**
-   * Where the pet is in the scene: [x, y, width, height] as parts (0–1) of the picture, so the page
-   * knows where it can be touched. Only on the phone; with a Pi, null (the whole picture counts).
+   * Where the pet `state` (as GET /api/pet has it) is in the scene: [x, y, width, height] as parts
+   * (0–1) of the picture, so the page knows where it can be touched; false while the scene doesn't
+   * show it (street.petInSight), and nothing on it counts. With a Pi the app doesn't know where in
+   * the picture it is: null, the whole picture counts.
    */
-  async petArea(): Promise<[number, number, number, number] | null> {
-    return local && app.home() === "phone" ? (await local).petArea() : null;
+  async petArea(state: any): Promise<[number, number, number, number] | null | false> {
+    if (local && app.home() === "phone") {
+      return (await local).petArea() ?? false;
+    }
+    return !state || petInSight(state, app.atPlace(state)) ? null : false;
   },
 
   /** With a Pi: whether it and this app understand each other ("ok", "display_old", "app_old"). */

@@ -1738,6 +1738,7 @@ export class PetScene {
   // or Abyssink's lights have it looking this way and that
   private foeFrozen: "time" | "stone" | "dazed" | null = null;
   private petTop = GROUND - 20; // top row of the pet on the panel (for particles)
+  private petShown = true; // whether the last frame showed the pet (not hidden, not behind something)
   private burstFor: number | null = null; // one-off effects only once per animation
   private trickFxAt = new Map<string, number>(); // when an effect of a trick of its own last went off
   private throwFor: number | null = null;
@@ -1967,6 +1968,7 @@ export class PetScene {
       this.drawFallen(img, view, t);
     }
     this.petTop = y + top;
+    this.petShown = !pose.hidden && !pose.cover;
     if (pose.rod && !pose.hidden) {
       this.drawRod(img, x, y + top, pose.rod, t);
     }
@@ -7509,9 +7511,14 @@ export class PetScene {
 
   /**
    * Where the pet was in the last frame, as [x, y, width, height] in pixels of the scene: the app
-   * lets the player touch it there (stroking, rubbing, handing it food).
+   * lets the player touch it there (stroking, rubbing, handing it food). Null while nothing of it
+   * showed: it is away (at Grandma's), hidden behind something, or outside while the scene shows
+   * the inside of its house.
    */
-  petArea(): [number, number, number, number] {
+  petArea(): [number, number, number, number] | null {
+    if (!this.petShown) {
+      return null;
+    }
     const left = Math.round(this.x) + 2;
     return [left, this.petTop, SPRITE - 4, Math.max(4, GROUND + 1 - this.petTop)];
   }

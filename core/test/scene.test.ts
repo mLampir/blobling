@@ -627,11 +627,28 @@ test("where the pet stands, for the app to know where a finger touches it", () =
   for (const stage of ["egg", "baby", "child", "adult"] as const) {
     const s = scene();
     s.render({ ...BASE, stage, species: stage === "adult" ? "cyclopuff" : "blob" }, null, DAY, 1);
-    const [x, y, w, h] = s.petArea();
+    const [x, y, w, h] = s.petArea()!;
     assert.ok(x >= 0 && x + w <= 64, `${stage}: ${x} ${w}`);
     assert.ok(y >= 0 && y < GROUND && y + h === GROUND + 1, `${stage}: ${y} ${h}`);
     assert.ok(w >= 8 && h >= 4, `${stage}: ${w}×${h}`);
   }
+});
+
+test("where nothing of the pet shows, there is nothing to touch", () => {
+  const areaAfter = (changes: Partial<SceneView>, count = 11) => {
+    const s = scene();
+    const view = { ...BASE, ...changes, activity_until: DAY.getTime() / 1000 + 4 };
+    for (let i = 0; i < count; i++) {
+      s.render(view, null, new Date(DAY.getTime() + i * 100), 1 + i * 0.1);
+    }
+    return s.petArea();
+  };
+  assert.ok(areaAfter({}));
+  assert.ok(areaAfter({ house: 2, asleep: true }), "asleep in its bed it can be stroked");
+  assert.equal(areaAfter({ grandma: true }), null, "at Grandma's");
+  assert.equal(areaAfter({ house: 2, look_in: true }), null, "outside while the scene shows the room");
+  const hide = { spots: ["house"], found: [], peek: 3, over: false };
+  assert.equal(areaAfter({ activity: "game_wait", game: true, house: 2, hide }, 40), null, "hiding");
 });
 
 test("the house: outside on the left, inside while the pet sleeps, and the way in and out", () => {
