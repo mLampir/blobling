@@ -365,6 +365,8 @@
   .badge svg { width: 12px; height: 12px; }
   .tile .badge { position: absolute; right: -5px; top: -6px; }
   .tile .packs { position: absolute; right: -5px; bottom: -5px; width: 18px; height: 18px; padding: 1px; border-radius: 6px; background: var(--night); pointer-events: none; }
+  /* where a thing in use is: on the pet, in the garden or in the house */
+  .tile .where { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; padding: 1px; border-radius: 7px; background: var(--night); border: 1px solid var(--accent); image-rendering: pixelated; pointer-events: none; }
   .tile.worn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 179, 71, .35); }
   .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .choices button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
@@ -1629,7 +1631,8 @@ const effectText = (effects) => effects.map((k) => t(`page.bag.effects.${k}`));
 function renderBag(s) {
   const bag = $("bag");
   // built again only when what is in it changes, so that a drag going on isn't broken
-  const key = JSON.stringify([s.items.map((x) => [x.id, x.count, x.active, x.place]), s.eggs, s.favorite_food, s.disliked_food]);
+  const key = JSON.stringify([s.items.map((x) => [x.id, x.count, x.active, x.place]), s.eggs, s.favorite_food, s.disliked_food,
+    s.stage, s.species]);
   if (bag.dataset.key !== key) {
     bag.dataset.key = key;
     const fruits = [], foods = [], seeds = [], hats = [], deco = [], eggTiles = [];
@@ -1672,6 +1675,10 @@ function renderBag(s) {
           item.place === "inside" && t("page.bag.inside"), ...effectText(item.effects)].filter(Boolean).join(" · "));
         b.classList.toggle("worn", item.active);
         b.append(...badge(item.effects));
+        // where one in use is: on the pet (its own picture), out in the garden, or in the house
+        const where = item.kind === "hat" ? item.active && app.cutout(s.stage, s.species)
+          : item.place && app.thing(`placed_${item.place}`);
+        if (where) b.append(Object.assign(document.createElement("img"), { className: "where", alt: "", src: where }));
         // dragged into the scene like food, it is put on or set out; one in use comes off with a tap
         const name = item.kind === "hat" ? "wear" : "deco";
         if (item.active) {
@@ -2484,6 +2491,7 @@ async function pull() {
 
 const RUB_PX = 320;       // this much rubbing (px) is one cleaning
 const FLICK_SPEED = 0.5;  // a swipe up this fast (px/ms) throws it into the scene
+const TELL_PX = 8;        // this far the finger goes before it is a drag (or, in the bag, a look along a shelf)
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 document.querySelectorAll(".tray .thing").forEach(draggable);
 function draggable(b) {
@@ -2496,7 +2504,7 @@ function draggable(b) {
     ghost.className = "ghost";
     ghost.append(b.firstElementChild.cloneNode());
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, trail: [[e.timeStamp, e.clientX, e.clientY]], ghost, rub: 0, rubbed: false, moved: false,
-      held: false, timer: 0 };
+      held: false, timer: 0, way: null };
     if (b.dataset.info) {
       const it = drag;
       it.timer = setTimeout(() => {
@@ -2508,11 +2516,21 @@ function draggable(b) {
     }
     updateArea();
   });
+  // Which way the finger has gone, once it has gone far enough to tell: on a tile in the bag,
+  // sideways is a look along the shelf ("pan", the shelf scrolls and nothing is taken out), any
+  // other way takes the thing out ("drag"); in the tray, every way is a drag
+  const way = (it, x, y) => {
+    if (!it.way && Math.hypot(x - it.x, y - it.y) >= TELL_PX) {
+      it.way = b.classList.contains("tile") && Math.abs(x - it.x) > Math.abs(y - it.y) ? "pan" : "drag";
+      if (it.way === "pan") clearTimeout(it.timer);
+    }
+    return it.way;
+  };
   b.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const last = drag.trail[drag.trail.length - 1];
     drag.trail.push([e.timeStamp, e.clientX, e.clientY]);
-    if (!drag.moved && (drag.held || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8)) return;
+    if (!drag.moved && (drag.held || way(drag, e.clientX, e.clientY) !== "drag")) return;
     if (!drag.moved) {
       clearTimeout(drag.timer);
       drag.moved = true;
@@ -2539,11 +2557,12 @@ function draggable(b) {
   });
   // Safari doesn't narrow touch-action down the tree: a tile in the bag (pan-x, in a sheet that
   // scrolls up and down) still lets a drag upwards scroll the sheet, and the scroll cancels the
-  // drag. So the finger is kept from the page here, unless it starts out sideways along a shelf.
+  // drag. So once the finger has gone the way of a drag, it is kept from the page here; gone
+  // sideways along a shelf, it is the shelf's, and the first few pixels say nothing yet.
   b.addEventListener("touchmove", (e) => {
     if (!drag) return;
     const touch = e.touches[0];
-    if (drag.moved || Math.abs(touch.clientX - drag.x) <= Math.abs(touch.clientY - drag.y)) e.preventDefault();
+    if (drag.moved || way(drag, touch.clientX, touch.clientY) === "drag") e.preventDefault();
   }, { passive: false });
   const done = () => {
     $("hero").classList.remove("drop");
@@ -2558,10 +2577,11 @@ function draggable(b) {
   });
   b.addEventListener("pointerup", async (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const { ghost, trail, moved, rubbed, held, timer } = drag;
+    const { ghost, trail, moved, rubbed, held, timer, way: went } = drag;
     drag = null;
     clearTimeout(timer);
     done();
+    if (went === "pan") return ghost.remove(); // a look along the shelf, not a tap
     if (!moved) {
       ghost.remove();
       if (!held) {
