@@ -696,7 +696,7 @@ there to see what it brought:
   | Mushroom forest | Hazelnut | the next trick practice counts double |
   | Stream | Watercress | the next training exercise counts double |
   | Cave | Glow berry | packed: it finds something at every stop where nothing else happens |
-  | Mountain | Pine cone | packed: the trip doesn't tire it or make it hungry, and brings as much as the first trip of the day |
+  | Mountain | Pine cone | packed: it doesn't get tired or hungry on the way, and even a second trip that day brings home just as much |
   | Coast | Mussel | packed: one more heart on the trip, like honeycomb |
   | Ruins | Castle bread | packed: like the pine cone |
 
