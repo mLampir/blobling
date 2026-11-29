@@ -86,3 +86,37 @@ export function follow(from: Layers, to: Image, toLayers: Layers, progress: numb
   }
   return img;
 }
+
+/** What petInSight needs of the app's state of a pet (as GET /api/pet has it). */
+export interface SightState {
+  id: string;
+  asleep?: boolean;
+  trip?: unknown;
+  grandma?: unknown;
+  game?: { active?: boolean; spots?: unknown } | null;
+  house?: { looking_in?: boolean } | null;
+  yard?: { there: readonly string[] } | null;
+  playground?: { there: readonly string[] } | null;
+  ground?: { there: readonly string[] } | null;
+}
+
+/**
+ * Whether the pet of `state` can be seen in the scene right now, so that a stroke can be on it:
+ * not while it is at Grandma's or on a trip, hides in a game of hide and seek, is outside while
+ * the scene shows the inside of its house, or while the scene shows a place (`shown`, one of
+ * PLACES) it isn't at. With a Pi the app only knows this from the state; on the phone the scene
+ * also says where exactly the pet is (PetScene.petArea).
+ */
+export function petInSight(state: SightState, shown: string | null): boolean {
+  if (state.grandma || state.trip || (state.game?.active && state.game.spots)) {
+    return false;
+  }
+  if (state.house?.looking_in && !state.asleep) {
+    return false;
+  }
+  if (shown !== null && PLACES.includes(shown)) {
+    const place = state[shown as "yard" | "playground" | "ground"];
+    return !!place?.there.includes(state.id);
+  }
+  return true;
+}

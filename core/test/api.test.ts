@@ -33,6 +33,8 @@ test("the pet is described, acted on, renamed and started over", async () => {
   assert.deepEqual(ancestors, []);
   assert.equal(album.filter(Boolean).length, 1); // the egg it starts with
   assert.deepEqual(await ask(pet, "GET", "/api/pet/travels"), { api: API_VERSION, travels: [] });
+  // where the pet is in the picture: here nothing draws it, so the whole picture
+  assert.deepEqual(await ask(pet, "GET", "/api/pet/area"), { api: API_VERSION, area: [0, 0, 1, 1] });
   const egg = await ask(pet, "POST", "/api/pet/new_egg", { confirm: true });
   assert.deepEqual([egg.stage, egg.pets.length], ["egg", 2]);
 

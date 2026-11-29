@@ -25,7 +25,7 @@ import { PLACES, YARD } from "./street";
  * core/test/api.test.ts compares the API with core/test/api-contract.json and says which number
  * a change needs (CLAUDE.md, "The API between app and Pi").
  */
-export const API_VERSION = 9;
+export const API_VERSION = 10;
 export const API_OLDEST = 5;
 
 /**
@@ -50,6 +50,13 @@ export interface PetTarget {
   takeIn: (moving: unknown, place: unknown) => ReturnType<Pet["takeIn"]>;
   /** The pet with this id goes to rest among the ancestors (Pet.retire). */
   retire: (id: unknown) => void;
+  /**
+   * Where the pet with this id (without one: the camera's) is in the picture shown of it, as
+   * [x, y, width, height] in parts (0–1) of it, or null while the picture doesn't show it (a place
+   * it isn't at, the room while it is outside, at Grandma's, hidden). Only the Pi knows (it draws
+   * the scene); for the pet on the phone the app asks its own scene.
+   */
+  area?: (id: unknown) => [number, number, number, number] | null;
 }
 
 /** The pet's own handlers, for a pet that nothing else shows (the app's, or one in a test). */
@@ -59,6 +66,8 @@ export function ownTarget(pet: Pet): PetTarget {
     bringBack: (bornAt, place) => pet.bringBack(bornAt, place), look: (id) => pet.select(id), lookPlace: () => {},
     handOver: (id) => pet.handOver(id), takeIn: (moving, place) => pet.takeIn(moving, place),
     retire: (id) => pet.retire(id),
+    // no scene draws it here, so nothing narrows down where it is: the whole picture
+    area: (id) => (pet.find(id), [0, 0, 1, 1]),
   };
 }
 
@@ -82,6 +91,10 @@ export async function petRequest(target: PetTarget, method: string, url: URL,
   switch (`${method === "HEAD" ? "GET" : method} ${url.pathname}`) {
     case "GET /api/pet":
       return pet.snapshot(undefined, which);
+
+    case "GET /api/pet/area":
+      // where the pet is in the picture, so that only a stroke on it pets it (API 10)
+      return { api: API_VERSION, area: target.area ? target.area(which) : null };
 
     case "GET /api/pet/events": {
       const asked = url.searchParams.get("limit") ?? "";

@@ -16,7 +16,7 @@
 
 import { DEFAULT_LANGUAGE, I18n, preferredLanguage } from "../../core/src/i18n";
 import { MAX_NAME } from "../../core/src/pet";
-import { eased, panSeconds, place } from "../../core/src/street";
+import { eased, panSeconds, petInSight, place } from "../../core/src/street";
 import { newer } from "../../core/src/version";
 import type { Location } from "../../core/src/sun";
 import { locales, soundFiles } from "./assets";
@@ -188,6 +188,9 @@ async function askPi(method: string, path: string, body?: unknown): Promise<any>
     return remote!.request(method, path, body);
   }
 }
+
+// From this API on, a Pi says where the pet is in its picture (GET /api/pet/area)
+const PI_AREA = 10;
 
 // Answers that bring the camera to a pet: a new egg, an ancestor brought back, a switch
 const MOVES_CAMERA = ["/api/pet/new_egg", "/api/pet/bring_back", "/api/pet/look"];
@@ -434,11 +437,33 @@ const app = {
   },
 
   /**
-   * Where the pet is in the scene: [x, y, width, height] as parts (0–1) of the picture, so the page
-   * knows where it can be touched. Only on the phone; with a Pi, null (the whole picture counts).
+   * Where the pet `state` (as GET /api/pet has it) is in the scene: [x, y, width, height] as parts
+   * (0–1) of the picture, so the page knows where it can be touched; false while the scene doesn't
+   * show it, and nothing on it counts. With a Pi, the Pi says where (from API 10 on); an older one
+   * doesn't, then only the state tells whether it is in sight (street.petInSight), and null: the
+   * whole picture counts.
    */
-  async petArea(): Promise<[number, number, number, number] | null> {
-    return local && app.home() === "phone" ? (await local).petArea() : null;
+  async petArea(state: any): Promise<[number, number, number, number] | null | false> {
+    if (local && app.home() === "phone") {
+      return (await local).petArea() ?? false;
+    }
+    if (!state) {
+      return null;
+    }
+    if (!petInSight(state, app.atPlace(state))) {
+      return false;
+    }
+    // a Pi of API 10 or newer says where in its picture the pet is; an older one, nothing
+    if (!remote || !(state.api >= PI_AREA)) {
+      return null;
+    }
+    try {
+      const { area } = await remote.request("GET", ...forPet("GET", "/api/pet/area", undefined, camera)) as
+        { area?: [number, number, number, number] | null };
+      return area ?? false;
+    } catch {
+      return null;
+    }
   },
 
   /** With a Pi: whether it and this app understand each other ("ok", "display_old", "app_old"). */

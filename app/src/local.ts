@@ -436,12 +436,24 @@ export class LocalPet {
     return scene;
   }
 
-  /** Where the pet is in the scene: [x, y, width, height] as parts (0–1) of the picture. */
-  petArea(): [number, number, number, number] {
+  /**
+   * Where the pet is in the scene: [x, y, width, height] as parts (0–1) of the picture; null while
+   * the picture doesn't show it (a place it isn't at, the inside of its house while it is outside,
+   * at Grandma's, hidden), so that a stroke there pets nobody.
+   */
+  petArea(): [number, number, number, number] | null {
     if (!this.home) {
       return [0, 0, 1, 1];
     }
-    const [x, y, width, height] = this.sceneFor(this.home.current).petArea();
+    const current = this.home.current;
+    if (this.shown && this.shown.pet !== current) {
+      return null; // a place without it, or the scene of another pet over there
+    }
+    const area = this.sceneFor(current).petArea();
+    if (!area) {
+      return null;
+    }
+    const [x, y, width, height] = area;
     return [x / SIZE, y / SIZE, width / SIZE, height / SIZE];
   }
 

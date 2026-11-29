@@ -1100,7 +1100,9 @@ album belongs to the whole home.
   the scene switches between them and the yard. The name is a button: it opens the pet's own things
   (rename it, start over with a usual egg, move a pet to the album, and with a
   display, take it along or bring it there). Stroke the pet itself to pet it (an egg
-  or a shivering pet is rubbed warm); the rest of the scene doesn't count,
+  or a shivering pet is rubbed warm); only where the scene shows it, so not
+  at a place it isn't at, while it is at Grandma's or hiding, or while a look
+  into the house shows the room without it. The rest of the scene doesn't count,
   apart from the house (a tap looks inside) and the plant (a tap says how it
   is doing and how many fruits are left).
 - Below it, the **needs** as five small meters. A tap on one says what helps.

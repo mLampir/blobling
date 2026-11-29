@@ -133,7 +133,7 @@ export class Display {
   /** The pet whose own scene drew what the panel showed last, and its layers: a pan that follows it pans only the backgrounds (street.follow). */
   private shownPet: { id: string | null; layers: Layers | null } = { id: null, layers: null };
   /** The next frame of a pet the panel doesn't show, for a phone that looks at it. */
-  private previews = new Map<string, { frame: Image; due: number; next?: Promise<Image> }>();
+  private previews = new Map<string, { frame: Image; due: number; next?: Promise<Image>; pet?: string | null }>();
   private readonly weather: Weather;
   private readonly pet: Pet;
   private readonly stateFile: string;
@@ -624,6 +624,23 @@ export class Display {
   }
 
   /**
+   * Where the pet with this id (without one: the camera's) is in the last picture of it, as
+   * [x, y, width, height] in parts (0–1) of it; null while that picture doesn't show it: a place
+   * it isn't at (or another pet's scene there), or its scene without it (PetScene.petArea). Throws
+   * a RequestError if there is no such pet.
+   */
+  petArea(id: unknown): [number, number, number, number] | null {
+    const pet = id === null || id === undefined ? this.camera : this.pet.find(id).id;
+    const drawn = pet === this.camera ? this.shownPet.id : this.previews.get(pet)?.pet;
+    const area = drawn === pet ? this.sceneFor(pet).petArea() : null;
+    if (!area) {
+      return null;
+    }
+    const [x, y, width, height] = area;
+    return [x / this.width, y / this.height, width / this.width, height / this.height];
+  }
+
+  /**
    * A frame of the pet with this id for a phone (the live preview): of the one the panel shows,
    * what nextFrame gives; of another one, its own scene's next frame, when the scene asks for it
    * (at most `seconds` later). Throws a RequestError if there is no such pet.
@@ -647,8 +664,8 @@ export class Display {
     const wait = preview ? Math.min(seconds, Math.max(0, preview.due - monotonic())) : 0;
     const promise = new Promise<void>((resolve) => setTimeout(resolve, wait * 1000)).then(() => {
       this.pet.update();
-      const [frame, delay] = this.frameFor(pet); // over at one of the places: there
-      this.previews.set(pet, { frame, due: monotonic() + delay });
+      const [frame, delay, drawn] = this.frameFor(pet); // over at one of the places: there
+      this.previews.set(pet, { frame, due: monotonic() + delay, pet: drawn });
       return frame;
     });
     preview ??= { frame: this.lastFrame, due: 0 };
