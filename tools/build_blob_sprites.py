@@ -7875,6 +7875,10 @@ ITEMS = {
     "hint_heart": [".RR.RR.", "RWRRRRQ", "RRRRRRQ", ".RRRRQ.", "..RRQ..", "...Q..."],
     "hint_moon": ["..YYY.", ".YYO..", "YYO...", "YYO...", "YYO...", ".YYO..", "..YYY."],
     "hint_sword": ["......S", ".....SH", "....SH.", ".n.SH..", "..nT...", ".nTn...", "n..n..."],
+    # the app's, on a thing in the bag that is in use: set out in the garden (a flower in the
+    # grass), in the house, or worn (the pet's own picture, not from here)
+    "placed_outside": ["..i...", ".iYi..", "..i.g.", "g.g.g.", "g.ggg.", "gggggg"],
+    "placed_inside": ["..RR..", ".RRRQ.", "RRRRQQ", ".eeeE.", ".enne.", ".ennE."],
     "rod": ["........mMv.", ".......mM.v.", "......mM..v.", ".....mM...v.", "....mM....v.", "..SSM.....R.",
             "..STm....RRr", ".mM......hhH", "mM........h."],
 }

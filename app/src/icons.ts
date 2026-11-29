@@ -86,6 +86,9 @@ const THINGS: Record<string, string[]> = {
   strength: ["items:stone"],
   speed: ["items:skill_speed"],
   smarts: ["items:skill_smarts"],
+  // on a thing in the bag that is in use: set out in the garden, or in the house
+  placed_outside: ["items:placed_outside"],
+  placed_inside: ["items:placed_inside"],
   backpack: ["trip:backpack"],
   seed: ["trip:seed"],
   // fruits of the plant's kinds, kept in the bag

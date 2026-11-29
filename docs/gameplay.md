@@ -1119,8 +1119,12 @@ album belongs to the whole home.
   decorations and the eggs to brood. Food, seeds, hats and decorations are
   dragged into the scene like the things in the tray: the pet eats, plants,
   puts the hat on or sets the decoration out. A tap on one makes it hop and
-  says what it does. A hat that is on or a decoration that is out has a ring,
-  and a tap takes it off or puts it away. A tap on an egg broods it.
+  says what it does. A hat that is on or a decoration that is out has a ring
+  and, in its corner, where it is: the pet's own picture on a hat it wears, a
+  flower in the grass on a decoration in the garden, a little house on one in
+  the house. A tap takes it off or puts it away. A tap on an egg broods it.
+  Each shelf scrolls sideways: a swipe to the side, on a thing too, looks along
+  it; only a drag up or down takes the thing out.
 - The bag, the tricks, the training, the game and the pet's own things take
   the place of the tray, below the scene and the needs, so the pet is never
   covered and answers where it is. On a tall phone the scene grows into the
