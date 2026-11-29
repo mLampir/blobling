@@ -1078,7 +1078,7 @@ function nextPreview() {
 // picks it up again when the page comes back to the pet
 if (app.mode !== "local") setInterval(nextPreview, 250);
 
-// Where the pet is in the picture (on the phone); with a Pi the whole picture counts (null);
+// Where the pet is in the picture (on the phone, or from a Pi of API 10 on); null: the whole picture counts;
 // false while the scene doesn't show it (a place it isn't at, inside the house, at Grandma's)
 let area = null;
 async function updateArea() { area = await app.petArea(current); }

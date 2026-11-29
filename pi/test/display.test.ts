@@ -196,3 +196,25 @@ test("the panel pans along the street, and a phone gets the frames of a pet the 
     display.stop();
   }
 });
+
+test("a phone learns where in the panel's picture the pet is, and that a place without it shows no pet", async () => {
+  const panel = new FakePanel();
+  const { display, pet } = parts(tempDir(), panel);
+  const first = pet.current;
+  try {
+    let frame = panel.next();
+    display.start();
+    await frame;
+    const [x, y, w, h] = display.petArea(null)!;
+    assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= 1 && y + h <= 1);
+    assert.deepEqual(display.petArea(first), display.petArea(null));
+    // the training ground, with nobody over there: nothing there pets it
+    display.lookPlace("ground");
+    frame = panel.next();
+    await frame;
+    assert.equal(display.petArea(null), null);
+    refused(() => display.petArea("nobody"), "no_pet");
+  } finally {
+    display.stop();
+  }
+});

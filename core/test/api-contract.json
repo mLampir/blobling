@@ -1,9 +1,10 @@
 {
-  "api": 9,
+  "api": 10,
   "oldest": 5,
   "routes": [
     "GET /api/pet",
     "GET /api/pet/ancestors",
+    "GET /api/pet/area",
     "GET /api/pet/events",
     "GET /api/pet/travels",
     "POST /api/pet/action",
@@ -156,6 +157,8 @@
     "GET /api/pet/ancestors ancestors": "array",
     "GET /api/pet/ancestors api": "number",
     "GET /api/pet/ancestors lines": "array",
+    "GET /api/pet/area api": "number",
+    "GET /api/pet/area area": "array",
     "GET /api/pet/events api": "number",
     "GET /api/pet/events events": "array",
     "GET /api/pet/travels api": "number",

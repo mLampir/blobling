@@ -302,7 +302,7 @@ export function createApp(options: WebOptions): (request: IncomingMessage, respo
             bringBack: display.petBringBack.bind(display), look: display.look.bind(display),
             lookPlace: display.lookPlace.bind(display),
             handOver: display.petHandOver.bind(display), takeIn: display.petTakeIn.bind(display),
-            retire: display.petRetire.bind(display),
+            retire: display.petRetire.bind(display), area: display.petArea.bind(display),
           },
           request.method ?? "GET", url, () => readJson(request));
         if (answer === NOT_A_PET_ROUTE) {
